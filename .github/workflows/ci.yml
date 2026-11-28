@@ -10,7 +10,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install LLVM/Clang (for bindgen)
         uses: KyleMayes/install-llvm-action@v2
@@ -48,7 +48,7 @@ jobs:
           cmake-version: "3.31.9"
 
       - name: Cache cargo
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
