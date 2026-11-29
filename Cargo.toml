@@ -97,5 +97,9 @@ strip = true
 name = "speed"
 harness = false
 
+# ECO-11.16 (GSV ECO-9.5c): Rust 1.100 cargo lint, advisory only.
+[lints.cargo]
+unused_dependencies = "warn"
+
 [workspace]
 members = ["xtask"]
