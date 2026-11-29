@@ -60,6 +60,8 @@ const TARGETS: &[Target] = &[
 const BINS: &[&str] = &["llama_rs", "llama_serve", "llama_edge"];
 
 /// SHA-256 (FIPS 180-4) of `data` as lowercase hex — pure `std`, no dependency.
+// MSRV-safe: `slice::as_chunks` is newer than the minimum toolchain this xtask targets.
+#[allow(clippy::chunks_exact_to_as_chunks)]
 fn sha256_hex(data: &[u8]) -> String {
     const K: [u32; 64] = [
         0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
@@ -310,7 +312,10 @@ fn main() {
             if !a.success() {
                 (false, a.code().unwrap_or(1))
             } else {
-                let b = run("cargo", &["clippy", "--all-targets"]);
+                let b = run(
+                    "cargo",
+                    &["clippy", "--all-targets", "--", "-D", "warnings"],
+                );
                 if !b.success() {
                     (false, b.code().unwrap_or(1))
                 } else {
@@ -324,7 +329,10 @@ fn main() {
             (s.success(), s.code().unwrap_or(0))
         }
         "clippy" => {
-            let s = run("cargo", &["clippy", "--all-targets"]);
+            let s = run(
+                "cargo",
+                &["clippy", "--all-targets", "--", "-D", "warnings"],
+            );
             (s.success(), s.code().unwrap_or(0))
         }
         "test" => {
