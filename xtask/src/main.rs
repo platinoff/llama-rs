@@ -270,6 +270,44 @@ fn run(cmd: &str, args: &[&str]) -> ExitStatus {
     st
 }
 
+/// Local fallback for the loc gate when the sibling GSV checkout is absent
+/// (CI): count code lines by extension and require Rust >= 96%.
+fn loc_ratio(root: &std::path::Path) -> bool {
+    fn walk(dir: &std::path::Path, rs: &mut usize, other: &mut usize) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
+                if matches!(name, "target" | ".git" | ".llvm" | ".cmake") {
+                    continue;
+                }
+                walk(&path, rs, other);
+            } else if let Some(ext) = path.extension().and_then(|s| s.to_str()) {
+                let lines = std::fs::read_to_string(&path)
+                    .map(|t| t.lines().count())
+                    .unwrap_or(0);
+                match ext {
+                    "rs" => *rs += lines,
+                    "js" | "json" => *other += lines,
+                    _ => {}
+                }
+            }
+        }
+    }
+    let (mut rs, mut other) = (0, 0);
+    walk(root, &mut rs, &mut other);
+    let share = if rs + other == 0 {
+        0.0
+    } else {
+        rs as f64 / (rs + other) as f64 * 100.0
+    };
+    println!("local loc audit: rs {rs} + js/json {other} -> rust share {share:.2}% (gate 96%)");
+    share >= 96.0
+}
+
 fn help() {
     println!(
         r#"xtask — llama-rs pure Rust task runner
@@ -341,21 +379,27 @@ fn main() {
         }
         "loc" => {
             // gsv-loc-audit --repo-root S:/rust/llama-rs --stretch-96
-            let s = run(
-                "cargo",
-                &[
-                    "run",
-                    "--manifest-path",
-                    gsv_manifest,
-                    "--bin",
-                    "gsv-loc-audit",
-                    "--",
-                    "--repo-root",
-                    repo_root.to_str().unwrap_or("S:/rust/llama-rs"),
-                    "--stretch-96",
-                ],
-            );
-            (s.success(), s.code().unwrap_or(0))
+            // CI has no sibling GSV checkout: fall back to the local count.
+            if std::path::Path::new(gsv_manifest).is_file() {
+                let s = run(
+                    "cargo",
+                    &[
+                        "run",
+                        "--manifest-path",
+                        gsv_manifest,
+                        "--bin",
+                        "gsv-loc-audit",
+                        "--",
+                        "--repo-root",
+                        repo_root.to_str().unwrap_or("S:/rust/llama-rs"),
+                        "--stretch-96",
+                    ],
+                );
+                (s.success(), s.code().unwrap_or(0))
+            } else {
+                let ok = loc_ratio(&repo_root);
+                (ok, if ok { 0 } else { 1 })
+            }
         }
         "sizing" => {
             let path = repo_root.join("docs/SIZING.md");
@@ -781,5 +825,11 @@ mod tests {
     #[test]
     fn capture_missing_program_is_none() {
         assert!(capture("definitely-not-a-real-program-llama-xyz", &[]).is_none());
+    }
+
+    #[test]
+    fn loc_ratio_counts_the_rust_share() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        assert!(loc_ratio(&root), "the repo should keep >= 96% Rust");
     }
 }
