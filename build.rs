@@ -14,6 +14,10 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     let target = std::env::var("TARGET").unwrap_or_default();
     if target == "x86_64-pc-windows-gnu" {
-        println!("cargo:rustc-link-lib=static=llama-common-base");
+        // whole-archive: rustc places a crate's own native libs before the
+        // dependency libs, so a plain `-l` would be searched before
+        // llama-common introduces its references. Whole-archive includes the
+        // definitions unconditionally (the archive holds only build-info.o).
+        println!("cargo:rustc-link-lib=static:+whole-archive=llama-common-base");
     }
 }
