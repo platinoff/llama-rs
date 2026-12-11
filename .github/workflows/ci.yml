@@ -83,9 +83,12 @@ jobs:
         run: cargo xtask check
         env:
           LIBCLANG_PATH: ${{ env.LIBCLANG_PATH }}
-          # CMAKE is intentionally not set: setup-cmake puts cmake on PATH, and
-          # an empty CMAKE env value makes the cmake crate execute "" (run #66:
-          # "failed to execute command: program path has no file name").
+          # GNU compilers for the llama.cpp build: LLVM's clang is on PATH for
+          # bindgen and would otherwise be picked as the C/C++ compiler, where
+          # it defaults to the MSVC link model (lld-link) and fails. CMAKE
+          # itself comes from GITHUB_ENV (exported above from setup-cmake).
+          CC: gcc
+          CXX: g++
 
       - name: Loc audit (ratio ≥96%)
         run: cargo xtask loc
