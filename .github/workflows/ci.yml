@@ -49,10 +49,24 @@ jobs:
           toolchain: stable-x86_64-pc-windows-gnu
           targets: x86_64-pc-windows-gnu
 
+      - name: Setup MSYS2 (GNU C++ toolchain for llama.cpp)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: make mingw-w64-ucrt-x86_64-gcc
+          path-type: inherit
+
       - name: Install CMake 3.31
         uses: jwlawson/actions-setup-cmake@v2
         with:
           cmake-version: "3.31.9"
+
+      - name: Export CMAKE to the environment
+        run: |
+          $cmake = (Get-Command cmake).Source
+          echo "CMAKE=$cmake" >> $env:GITHUB_ENV
+          echo "cmake = $cmake"
 
       - name: Cache cargo
         uses: actions/cache@v6
