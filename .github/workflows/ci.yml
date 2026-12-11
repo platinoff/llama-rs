@@ -81,6 +81,24 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gnu-cargo-
 
+      - name: Apply llama.cpp registry patches (see patches/)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo fetch
+          repo=$PWD
+          reg=$(ls -d "$HOME/.cargo/registry/src"/*/llama-cpp-sys-2-0.1.154 | head -1)
+          echo "registry: $reg"
+          cd "$reg"
+          for p in "$repo"/patches/llama-cpp-sys-2-0.1.154/*.patch; do
+            if git apply --check "$p" 2>/dev/null; then
+              git apply "$p"
+              echo "applied $(basename "$p")"
+            else
+              echo "skip (already applied): $(basename "$p")"
+            fi
+          done
+
       - name: Check (xtask)
         run: cargo xtask check
         env:
