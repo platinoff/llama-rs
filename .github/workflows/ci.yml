@@ -69,7 +69,9 @@ jobs:
         run: cargo xtask check
         env:
           LIBCLANG_PATH: ${{ env.LIBCLANG_PATH }}
-          CMAKE: ${{ env.CMAKE }}
+          # CMAKE is intentionally not set: setup-cmake puts cmake on PATH, and
+          # an empty CMAKE env value makes the cmake crate execute "" (run #66:
+          # "failed to execute command: program path has no file name").
 
       - name: Loc audit (ratio ≥96%)
         run: cargo xtask loc
