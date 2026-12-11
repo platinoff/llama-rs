@@ -91,8 +91,10 @@ jobs:
           echo "registry: $reg"
           cd "$reg"
           for p in "$repo"/patches/llama-cpp-sys-2-0.1.154/*.patch; do
-            if git apply --check "$p" 2>/dev/null; then
-              git apply "$p"
+            # The checkout may hand us CRLF patches (git autocrlf); strip CR
+            # on the fly - a CRLF patch never applies to the LF registry files.
+            if tr -d '\r' < "$p" | git apply --check - 2>/dev/null; then
+              tr -d '\r' < "$p" | git apply -
               echo "applied $(basename "$p")"
             else
               echo "skip (already applied): $(basename "$p")"
