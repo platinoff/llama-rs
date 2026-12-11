@@ -62,11 +62,13 @@ jobs:
         with:
           cmake-version: "3.31.9"
 
-      - name: Export CMAKE to the environment
+      - name: Export CMAKE, CC and CXX to the environment
         run: |
           $cmake = (Get-Command cmake).Source
           echo "CMAKE=$cmake" >> $env:GITHUB_ENV
-          echo "cmake = $cmake"
+          echo "CC=gcc" >> $env:GITHUB_ENV
+          echo "CXX=g++" >> $env:GITHUB_ENV
+          echo "cmake = $cmake, CC = gcc, CXX = g++"
 
       - name: Cache cargo
         uses: actions/cache@v6
@@ -83,12 +85,6 @@ jobs:
         run: cargo xtask check
         env:
           LIBCLANG_PATH: ${{ env.LIBCLANG_PATH }}
-          # GNU compilers for the llama.cpp build: LLVM's clang is on PATH for
-          # bindgen and would otherwise be picked as the C/C++ compiler, where
-          # it defaults to the MSVC link model (lld-link) and fails. CMAKE
-          # itself comes from GITHUB_ENV (exported above from setup-cmake).
-          CC: gcc
-          CXX: g++
 
       - name: Loc audit (ratio ≥96%)
         run: cargo xtask loc
