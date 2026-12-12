@@ -67,20 +67,17 @@ serde_json = "1"
 # common/speculative.cpp edit + vendored ggml/src/ggml-rpc/* sources at
 # proto-5.0.0 pin f5b9bd39 (for GGML_RPC=ON builds, see docs/DISTRIBUTED.md).
 # Bumping this line requires re-applying all six onto the fresh registry copy
-# (patches/ documents them) + the 27B GGUF E2E incl. MTP draft
-# (docs/HANDOFF_NEW_SESSION.md).
-# 0.1.156 trialed 2026-09-15: lib/bins/clippy/tests + 27B generate + chat
-# round-trip GREEN, but MTP draft E2E aborts on the new upstream
-# src/models/qwen35.cpp GGML_ASSERT(layer.nextn.eh_proj) (the vendored
-# mtp-Qwen3.8-27B-Q8_0.gguf ships no eh_proj) => pinned back to 0.1.154,
-# bump blocked pending draft-model regeneration / owner decision.
-llama-cpp-2 = { version = "=0.1.154", features = ["sampler"] }
+# (patches/ documents them).
+# ECO-8.2 (2026-12-12): wrapper 0.1.156 + sys 0.1.161 (the documented pair in
+# patches/llama-cpp-2-0.1.156/README.md; the wrapper needs the fit_extra_null
+# patch against sys 0.1.161). The 0.1.161 registry copy already carries the
+# build.rs + log.cpp patches (patches/llama-cpp-sys-2-0.1.161/). MTP draft E2E
+# stays out of scope (Qwen4 no-MTP law).
+llama-cpp-2 = { version = "=0.1.156", features = ["sampler"] }
 # Exact-pin the sys crate too: Cargo.lock is gitignored here, so a broad
-# `cargo update` silently drifted sys-2 to 0.1.161 — the 0.1.154 wrapper does
-# not compile against it (penalties gained n_vocab; fit_extra_null; …).
-# This pair is the verified-green combo; keep them in lockstep on any bump
-# (0.1.156/0.1.161 path is documented in patches/).
-llama-cpp-sys-2 = { version = "=0.1.154" }
+# `cargo update` silently drifted sys-2 past the wrapper pin before.
+# Keep the pair in lockstep on any bump.
+llama-cpp-sys-2 = { version = "=0.1.161" }
 sysinfo = "0.39"
 thiserror = "2.0"
 

@@ -4,10 +4,11 @@ Canon journal continues in [`HANDOFF.md`](./HANDOFF.md) — this file is the
 kit-canon entry point (`gsv_products_scan` / GSV `rules-check` registry gate).
 
 - **Root**: `S:/rust/llama-rs` (Cargo project = repo root).
-- **Backend**: `llama-cpp-sys-2 0.1.154` (vendored upstream; see
-  [`LLAMA_UPDATE.md`](./LLAMA_UPDATE.md)); four registry `build.rs` patches + one
-  MTP `common/log.cpp` edit must survive registry re-extraction — patched copies
-  stay in the local Cargo registry.
+- **Backend**: `llama-cpp-sys-2 0.1.161` + `llama-cpp-2 0.1.161` (ECO-8.2,
+  2026-12-12; was 0.1.154) (vendored upstream; see
+  [`LLAMA_UPDATE.md`](./LLAMA_UPDATE.md)); registry `build.rs` patches + one MTP
+  `common/log.cpp` edit must survive registry re-extraction (canon:
+  `patches/llama-cpp-sys-2-0.1.161/`).
 - **State (2026-09-10)**: MTP Phase 4/5/6 green (`MtpSession`, `llama_speed --draft
   models/mtp-Qwen3.8-27B-Q8_0.gguf` exit 0); RAM preflight + `cpu_low_ram` preset
   landed (Phase 2 of [`PERFORMANCE_RESEARCH.md`](./PERFORMANCE_RESEARCH.md));

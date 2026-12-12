@@ -87,10 +87,10 @@ jobs:
           set -euo pipefail
           cargo fetch
           repo=$PWD
-          reg=$(ls -d "$HOME/.cargo/registry/src"/*/llama-cpp-sys-2-0.1.154 | head -1)
+          reg=$(ls -d "$HOME/.cargo/registry/src"/*/llama-cpp-sys-2-0.1.161 | head -1)
           echo "registry: $reg"
           cd "$reg"
-          for p in "$repo"/patches/llama-cpp-sys-2-0.1.154/*.patch; do
+          for p in "$repo"/patches/llama-cpp-sys-2-0.1.161/*.patch; do
             # The checkout may hand us CRLF patches (git autocrlf); strip CR
             # on the fly - a CRLF patch never applies to the LF registry files.
             if tr -d '\r' < "$p" | git apply --check - 2>/dev/null; then
@@ -100,6 +100,16 @@ jobs:
               echo "skip (already applied): $(basename "$p")"
             fi
           done
+          reg2=$(ls -d "$HOME/.cargo/registry/src"/*/llama-cpp-2-0.1.156 | head -1)
+          echo "wrapper registry: $reg2"
+          cd "$reg2"
+          p="$repo"/patches/llama-cpp-2-0.1.156/fit_extra_null.patch
+          if tr -d '\r' < "$p" | git apply --check - 2>/dev/null; then
+            tr -d '\r' < "$p" | git apply -
+            echo "applied fit_extra_null.patch"
+          else
+            echo "skip (already applied): fit_extra_null.patch"
+          fi
 
       - name: Check (xtask)
         run: cargo xtask check
