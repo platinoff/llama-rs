@@ -36,3 +36,7 @@ test.log
 # OS
 .DS_Store
 Thumbs.db
+
+# Key material never belongs in git (SEC-AUDIT-2026-12)
+*.pem
+*.key
