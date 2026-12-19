@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title>llama.rs — Llama in Rust</title>
+  <desc>Rust-native Llama inference over a llama.cpp backend. Animated SVG, no JavaScript.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e1a"/><stop offset="100%" stop-color="#141a2e"/>
+    </linearGradient>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f74c00"/><stop offset="100%" stop-color="#dea584"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f74c00" stop-opacity="0.28"/><stop offset="100%" stop-color="#f74c00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="400" fill="url(#sky)"/>
+  <g>
+    <circle cx="238" cy="20" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="295" cy="385" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="75" cy="23" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1044" cy="316" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="461" cy="237" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="875" cy="182" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="699" cy="60" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="745" cy="184" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="1108" cy="71" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="750" cy="303" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="476" cy="156" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="788" cy="150" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="768" cy="189" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="1257" cy="333" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="956" cy="202" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="124" cy="125" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="558" cy="41" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1032" cy="210" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="295" cy="134" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="751" cy="120" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="106" cy="64" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="1231" cy="40" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="1093" cy="136" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="706" cy="65" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="939" cy="9" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="621" cy="335" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="340" cy="284" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="49" cy="65" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="128" cy="131" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="151" cy="280" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="1135" cy="92" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1114" cy="381" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="774" cy="232" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="470" cy="40" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1215" cy="120" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="478" cy="42" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="1062" cy="129" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1114" cy="75" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="843" cy="105" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="735" cy="224" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="211" cy="39" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="519" cy="106" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="874" cy="101" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="164" cy="234" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="201" cy="129" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="995" cy="117" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+  </g>
+  <ellipse cx="980" cy="200" rx="300" ry="170" fill="url(#glow)"><animate attributeName="opacity" values="0.75;1;0.75" dur="6s" repeatCount="indefinite"/></ellipse>
+  <g transform="translate(980 200)" fill="none" stroke="#dea584">
+    <ellipse rx="215" ry="82" stroke-opacity="0.35" stroke-width="1.6"><animateTransform attributeName="transform" type="rotate" values="-14; -10; -14" dur="9s" repeatCount="indefinite"/></ellipse>
+    <ellipse rx="150" ry="128" stroke-opacity="0.22" stroke-width="1.4"><animateTransform attributeName="transform" type="rotate" values="18; 22; 18" dur="11s" repeatCount="indefinite"/></ellipse>
+    <circle r="46" fill="#141a2e" stroke="#f74c00" stroke-width="2.4"/>
+    <text y="8" text-anchor="middle" font-size="24" font-weight="700" fill="#e8ecf4" stroke="none">GGUF</text>
+    <circle cx="215" cy="0" r="7" fill="#f74c00" stroke="none"><animateMotion dur="7s" repeatCount="indefinite" path="M0 0 m-215 0 a215 82 -14 1 0 430 0 a215 82 -14 1 0 -430 0"/></circle>
+    <circle cx="-150" cy="0" r="5" fill="#dea584" stroke="none"><animateMotion dur="9s" repeatCount="indefinite" path="M0 0 m150 0 a150 128 18 1 1 -300 0 a150 128 18 1 1 300 0"/></circle>
+  </g>
+  <text x="72" y="150" font-size="76" font-weight="800" fill="#e8ecf4">llama<tspan fill="url(#ember)">.rs</tspan></text>
+  <text x="76" y="196" font-size="25" fill="#c6cfe2">Llama inference, orchestrated in Rust</text>
+  <text x="76" y="232" font-size="17" fill="#8f9ab5">staged disk&#8594;RAM load &#183; safe API &#183; native llama.cpp compute</text>
+  <g><rect x="76" y="272" width="55" height="34" rx="17" fill="#141a2e" stroke="#dea584" stroke-opacity="0.55"/><text x="103" y="294" text-anchor="middle" font-size="15" fill="#e8ecf4">GGUF</text></g>
+  <g><rect x="144.8" y="272" width="104" height="34" rx="17" fill="#141a2e" stroke="#dea584" stroke-opacity="0.55"/><text x="197" y="294" text-anchor="middle" font-size="15" fill="#e8ecf4">OpenAI /v1</text></g>
+  <g><rect x="262.8" y="272" width="88" height="34" rx="17" fill="#141a2e" stroke="#dea584" stroke-opacity="0.55"/><text x="307" y="294" text-anchor="middle" font-size="15" fill="#e8ecf4">GSV live</text></g>
+  <g><rect x="364.4" y="272" width="120" height="34" rx="17" fill="#141a2e" stroke="#dea584" stroke-opacity="0.55"/><text x="425" y="294" text-anchor="middle" font-size="15" fill="#e8ecf4">ed25519 edge</text></g>
+  <rect x="72" y="336" width="180" height="4" rx="2" fill="url(#ember)"><animate attributeName="width" values="120;220;120" dur="7s" repeatCount="indefinite"/></rect>
+</svg>

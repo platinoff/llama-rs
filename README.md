@@ -1,118 +1,163 @@
 <p align="center">
-  <img src="docs/assets/presentations/llama-rs-hero.svg" alt="llama.rs — Llama in Rust. Rust-native inference." width="100%">
+  <img src="docs/assets/hero.svg" alt="llama.rs — Llama inference orchestrated in Rust: staged GGUF load, safe API, native llama.cpp compute" width="100%">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT"></a>
-  <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/rust-100%25-orange?logo=rust" alt="Rust 100%"></a>
+  <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/rust-99.58%25-orange?logo=rust" alt="Rust 99.58%"></a>
   <a href="https://github.com/sponsors/platinoff"><img src="https://img.shields.io/badge/sponsor-GitHub-ea4aaa?logo=github-sponsors" alt="Sponsor"></a>
 </p>
 
 # llama.rs · Llama in Rust
 
-**llama.rs** is a **Rust-native** implementation of Llama inference: API, orchestration, and control flow are written in Rust. The compute backend is [llama.cpp](https://github.com/ggml-org/llama.cpp) (via the `llama-cpp-2` crate), but **this codebase is 100% Rust** — no C/C++ in the repo.
+**llama.rs** is a **Rust-native** implementation of Llama inference: the API,
+orchestration and control flow are Rust (`src/safe/` — tokenize → decode →
+sample → accept), and only the heavy math runs in the linked
+[llama.cpp](https://github.com/ggml-org/llama.cpp) backend via the
+`llama-cpp-2` crate. Honest accounting: product code is **99.58% Rust** by
+the ecosystem ratio audit (`cargo xtask loc`, `.rs` vs `.rs`+`.js`/`.json`);
+the repo also carries vendored ggml-rpc C++ sources under `patches/` for
+optional distributed builds, and the backend itself is native code.
 
-## Why Rust all the way?
+Three binaries ship from one crate:
 
-- **llama.rs, not llama.cpp** — All code you see here is **Rust**. The inference loop (tokenize → decode → sample → accept) lives in `src/safe/`; only the heavy math runs in the linked llama.cpp backend.
-- **Zero-cost abstractions** — Thin wrappers (Backend, Model, Context, generate) add no extra allocation on the hot path.
-- **64-bit native** — Release builds produce a single `llama_rs.exe` (x86_64-pc-windows-msvc).
-- **Safe by default** — Idiomatic `Result` and `Error`; no `unsafe` in this repository.
+| Binary | What it does |
+|---|---|
+| `llama_rs` | CLI: staged disk→RAM GGUF load (mmap/mlock, progress), one-shot generation, GSV heartbeat |
+| `llama_serve` | OpenAI-compatible HTTP server (`/v1/models`, `/v1/chat/completions`, SSE streaming) on `:8080` |
+| `llama_edge` | poolAI edge worker: register/heartbeat/poll via the GSV hub edge, ed25519-signed capability document |
+
+Plus `llama_speed` behind the `metrics` feature. Cargo features:
+`embeddings`, `metrics`, `rpc` (ggml RPC workers), `vulkan` (GPU offload).
 
 ## Quick start
 
-**1. Clone the repo**
+**Prerequisites.** Stable Rust; CMake; a C++ compiler; and **libclang**
+(bindgen needs it — without it the build fails with
+`Unable to find libclang`). The canonical host is Windows with the GNU
+toolchain (`stable-x86_64-pc-windows-gnu`, pinned in `rust-toolchain.toml`)
+under MSYS2 bash; Linux works with the overrides below.
+
+**Registry patches (do not skip).** `llama-cpp-2` is exact-pinned
+(`=0.1.156`, with `llama-cpp-sys-2 =0.1.161`) because the local Cargo
+registry copies carry patches documented in `patches/`:
+`llama-cpp-sys-2-0.1.161/build.rs.patch` + `log.cpp.patch` and
+`llama-cpp-2-0.1.156/fit_extra_null.patch`. CI applies exactly that list
+and **fails loudly** if a patch neither applies nor reverse-applies — a
+stale patch is a bug to fix, not to skip. Re-apply after every registry
+refresh of those crate versions; bumping either pin means re-applying all
+patches onto the fresh registry copy. `speculative.cpp.patch` is
+intentionally not applied (MTP draft out of scope).
+
+**Windows (canon, MSYS2 bash):**
 
 ```bash
-git clone https://github.com/platinoff/llama-rs.git
-cd llama-rs
-```
-
-(If you cloned to a different folder, use that path instead of `llama-rs` below.)
-
-**2. Prerequisites (one-time)**
-
-- **Rust** — [rustup](https://rustup.rs), then e.g. `rustup default stable-x86_64-pc-windows-msvc` for 64-bit Windows. Required to compile llama.rs and run the build via `cargo`.
-- **Visual Studio Build Tools** — install the **"Desktop development with C++"** workload: provides `link.exe` and the MSVC environment; without it Rust cannot build the Windows binary.
-- **CMake** — `llama-cpp-sys` invokes **CMake** to build llama.cpp. Install [CMake](https://cmake.org/download/) or run `winget install Kitware.CMake`, then restart the terminal so `cmake` is on `PATH`. Without it you get `program not found` / `is 'cmake' not installed?`.
-- **Clang / libclang** — the `llama-cpp-2` crate uses **bindgen** and needs `libclang.dll`. Either:
-  - Install **LLVM for Windows**: `winget install LLVM.LLVM`, then set `LIBCLANG_PATH` to `C:\Program Files\LLVM\bin`, or
-  - In VS Installer, add **"C++ Clang tools for Windows"** and point `LIBCLANG_PATH` at `...\VC\Tools\Llvm\x64\bin` under your VS/Build Tools install.  
-  Without this, the build fails with `Unable to find libclang`. Details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#prerequisites).
-
-**3. Build**
-
-On **Windows** you need the MSVC environment and `LIBCLANG_PATH`. In PowerShell (adjust the Clang path if your VS version differs):
-
-```powershell
-cd llama-rs
-$env:LIBCLANG_PATH = "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\Llvm\x64\bin"
-cmd /c "`"C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\Tools\VsDevCmd.bat`" -arch=amd64 && cd /d %CD% && cargo build --release"
-```
-
-**What this does:** `LIBCLANG_PATH` tells the build where to find `libclang.dll`. `VsDevCmd.bat` sets up PATH and other variables for the MSVC linker. `cargo build --release` compiles the project in release mode; the result is `target\release\llama_rs.exe`.
-
-Or open **"x64 Native Tools Command Prompt for VS"** from the Start menu and run:
-
-```cmd
-set "LIBCLANG_PATH=C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\Llvm\x64\bin"
-cd path\to\llama-rs
+export RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu
+# LIBCLANG_PATH / CMAKE defaults for the owner's box live in .cargo/config.toml
 cargo build --release
+./target/release/llama_rs.exe --help
+./target/release/llama_rs.exe path/to/model.gguf "Your prompt"
 ```
 
-**4. Run the binary**
+**Linux:**
 
 ```bash
-.\target\release\llama_rs.exe
-# with a GGUF model:
-.\target\release\llama_rs.exe path\to\model.gguf "Your prompt"
+export RUSTUP_TOOLCHAIN=stable-x86_64-unknown-linux-gnu
+export CMAKE=/usr/bin/cmake
+export LIBCLANG_PATH=/usr/lib/llvm-23/lib   # dir holding libclang.so.*
+# .cargo/config.toml pins Windows paths without force=true: ambient env wins,
+# but every pinned variable must be overridden (empty counts as set)
+export BINDGEN_EXTRA_CLANG_ARGS= CMAKE_C_FLAGS= CMAKE_CXX_FLAGS=
+export CMAKE_C_FLAGS_RELEASE= CMAKE_CXX_FLAGS_RELEASE=
+cargo fmt -- --check && cargo clippy --all-targets && cargo test
+cargo run --bin llama_rs -- path/to/model.gguf "Your prompt"
 ```
 
-Running with no arguments prints the greeting; with a model path it loads the model and generates text. More: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+**Serve and edge:**
 
-## Cargo commands
+```bash
+# OpenAI-compatible server (no model = /v1/models smoke mode, chat 503)
+cargo run --bin llama_serve -- models/model.gguf --port 8080
+curl http://127.0.0.1:8080/v1/models
 
-Use these from the project root (on Windows, use the same environment as in step 3 above: `LIBCLANG_PATH` set and MSVC via VsDevCmd or **x64 Native Tools Command Prompt**).
+# Edge worker via the GSV hub single-entry proxy (token from env, never logged)
+GSV_EDGE_TOKEN=... cargo run --bin llama_edge -- \
+  --hub-edge http://<lan>:9999/api/edge --worker-id edge-01 \
+  --rpc-endpoint <lan>:50052
+```
 
-| Command | Description |
-|--------|--------------|
-| `cargo build --release` | Build the release binary → `target/release/llama_rs.exe` |
-| `cargo test` | Run unit tests (in `src/`) and integration tests (in `tests/*.rs`) |
-| `cargo bench` | Run benchmarks (in `benches/`, release mode) |
-| `.\target\release\llama_rs.exe` | Run the compiled CLI (no args = greeting) |
-| `.\target\release\llama_rs.exe <model.gguf> "prompt"` | Run inference with a GGUF model |
+⚠️ `llama_serve` binds `0.0.0.0:8080` by default; auth is opt-in
+(`--api-key <key>` / `LLAMA_API_KEY` → `Authorization: Bearer <key>` on
+everything except `/health`) and CORS is off unless
+`--cors-origin <origin>` is passed. A LAN bind without a key warns loudly
+at startup. The LAN default is a deliberate trusted-LAN choice so GSV peers can
+reach it. Pass `--host 127.0.0.1` for local-only use and never expose the
+port beyond a trusted LAN without an authenticating proxy. See
+[SECURITY.md](SECURITY.md).
 
-**Tests** live in the `tests/` folder as `*.rs` files (e.g. `tests/integration.rs`). Run them with `cargo test`. You can also smoke-test the built exe manually: run `.\target\release\llama_rs.exe` to see the greeting, or pass a model path and prompt for a quick CLI check.
+**Checks:** `cargo xtask check` (fmt + clippy + test), `cargo xtask loc`
+(ratio ≥96% gate), `cargo bench` (criterion, `benches/speed.rs`).
 
-## Requirements
+## Architecture
 
-- **Rust** 1.70+ (e.g. `rustup default stable-x86_64-pc-windows-msvc` on Windows).
-- **Windows (MSVC):** Build Tools with "Desktop development with C++" and "C++ Clang tools for Windows"; set `LIBCLANG_PATH` to the Clang `bin` folder when building.
-- **Backend:** llama.cpp is built automatically by the `llama-cpp-2` dependency (no separate clone). See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details.
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Architecture: llama_rs CLI, llama_serve and llama_edge over the safe Rust API (Backend, Model, Context, generate), llama.cpp backend via llama-cpp-2, GSV hub and optional ggml RPC workers" width="100%">
+</p>
 
-## Project layout
+| Path | Description |
+|---|---|
+| `src/lib.rs` | Public API re-exports |
+| `src/safe/` | Backend, Model (staged load), Context, generate/stream, embed, chat, preflight, rpc, mtp |
+| `src/bin/` | `llama_serve`, `llama_edge`, `llama_speed` (metrics) |
+| `src/main.rs` | `llama_rs` CLI + GSV heartbeat/progress reporting |
+| `src/net.rs`, `src/log.rs`, `src/metrics.rs`, `src/error.rs` | LAN address resolution, rolling log sink, inference metrics, errors |
+| `patches/` | Registry patches for the pinned llama-cpp crates (+ vendored ggml-rpc sources) |
+| `xtask/` | Pure-Rust task runner: check, loc, sizing, build matrix, installers |
+| `docs/` | Architecture, development, distributed inference, sizing, roadmap |
+| `tests/`, `benches/`, `examples/` | Integration tests, criterion benches, chat/generate/staged examples |
 
-| Path         | Description |
-|-------------|-------------|
-| `src/lib.rs`  | Public API (Rust) |
-| `src/main.rs` | CLI (64-bit exe) |
-| `src/safe/`   | Backend, Model, Context, generate, generate_stream, embed |
-| `src/error.rs`| Error and Result types |
-| `src/metrics.rs` | InferenceMetrics (optional feature) |
-| `docs/`       | Plan, architecture, guides |
-| `tests/`      | Integration tests |
-| `benches/`    | Benchmarks |
+`unsafe` is confined to two audited sites: a lifetime transmute for the
+synchronous staged-load progress callback (`src/safe/staged.rs`) and the
+feature-gated ggml RPC FFI declaration (`src/safe/rpc.rs`). Everything
+else, including all three binaries, is safe Rust; FFI proper lives in the
+`llama-cpp-2` dependency.
+
+## Status
+
+Version 0.1.0, MIT, edition 2021. Working today: staged GGUF loading with
+progress + GSV live reporting, CLI generation, OpenAI-compatible serving
+with streaming, embeddings/metrics features, ed25519-signed edge worker
+(`ed25519-dalek 3`, upgraded for RUSTSEC-2026-0620), optional Vulkan
+offload and ggml RPC distributed inference (LAN-only, plaintext upstream
+transport). Gate on Linux: fmt clean, clippy 0 warnings, 73 tests passed /
+0 failed, ratio 99.58%. The canonical Windows GNU gate runs on the owner's
+box; see `docs/HANDOFF.md` and `docs/ROADMAP.md`.
+
+## Security
+
+See [SECURITY.md](SECURITY.md): threat model, the 2026-12 audit, and known
+limitations (unauthenticated LAN server by design, known dev-default edge
+signing key, untrusted-GGUF parsing in native code, registry-patch supply
+chain).
+
+## Relation to GSV
+
+llama.rs is the inference satellite of
+[GSV (Galaxy StarWalker Vision)](https://github.com/platinoff/GSV):
+`llama_serve` is the live upstream behind the GSV OmniRouter hub,
+`llama_rs` reports staged-load progress and heartbeats to GSV keep-live,
+and `llama_edge` joins the poolAI coordinator through the GSV hub edge
+proxy instead of dialing it directly. Global ecosystem rules live in the
+GSV repo; this tree copies no VDT kit.
 
 ## Documentation
 
-- [docs/PLAN.md](docs/PLAN.md) — Project plan and phases.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Architecture and module layout.
-- [docs/CONCEPT.md](docs/CONCEPT.md) — Design concepts (Rust-first, safety, speed).
-- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — Build, test, benchmark (rustc, cargo, git).
-- [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md) — Prioritized roadmap.
-- [docs/BENCHMARKS.md](docs/BENCHMARKS.md) — Benchmarks and metrics.
-- [docs/SIZING.md](docs/SIZING.md) — n_ctx / n_batch and memory.
-- [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md) — GitHub repo and push.
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — build, test, benchmark, libclang/CMake details
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture and module layout
+- [docs/DISTRIBUTED.md](docs/DISTRIBUTED.md) — ggml RPC workers, edge topology
+- [docs/SIZING.md](docs/SIZING.md) — n_ctx / n_batch and memory
+- [docs/BENCHMARKS.md](docs/BENCHMARKS.md) — benchmarks and metrics
+- [docs/ROADMAP.md](docs/ROADMAP.md) · [docs/HANDOFF.md](docs/HANDOFF.md)
 
 ## ❤️ Support / Donate
 
@@ -130,12 +175,6 @@ llama.rs is MIT and maintained in the open. If the tool saves you a session, her
 | 💰 **Solana (SOL)** | `GcdgNtdE8NEk3z9sQ5jXv2tqguZjSYqPqNAtjsjPNJx8` |
 | 🐛 **Issues** | Bugs and ideas: [github.com/platinoff/llama-rs/issues](https://github.com/platinoff/llama-rs/issues) |
 
----
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
-## Contributing
-
-See `docs/DEVELOPMENT.md` for build and test instructions. Use `cargo test` and `cargo bench` to verify correctness and ultra-speed.

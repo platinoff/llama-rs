@@ -58,6 +58,27 @@ cargo build --release
 
 Artifact: `target\release\llama_rs.exe`.
 
+**Linux:** `.cargo/config.toml` `[env]` pins Windows paths
+(`LIBCLANG_PATH=S:\rust\llama-rs\.llvm`, `CMAKE=…\cmake.exe`,
+`BINDGEN_EXTRA_CLANG_ARGS` MSYS2 includes, `_WIN32_WINNT` CMake flags) with
+no `force = true`, so ambient environment wins — but only if you actually
+set it; otherwise bindgen fails with "Unable to find libclang". Override
+every pinned variable (empty counts as set) and apply the registry patches
+first (same list as CI; a patch that neither applies nor reverse-applies
+is stale — fix it, do not skip it):
+
+```bash
+export RUSTUP_TOOLCHAIN=stable-x86_64-unknown-linux-gnu
+export CMAKE=/usr/bin/cmake
+export LIBCLANG_PATH=/usr/lib/llvm-23/lib   # dir holding libclang.so.*
+export BINDGEN_EXTRA_CLANG_ARGS= CMAKE_C_FLAGS= CMAKE_CXX_FLAGS=
+export CMAKE_C_FLAGS_RELEASE= CMAKE_CXX_FLAGS_RELEASE=
+cargo fmt -- --check && cargo clippy --all-targets && cargo test
+```
+
+Needs system `cmake`, a C++ compiler and `libclang` (no sudo installs in
+the ecosystem Linux pass — use what the box already has).
+
 ## Tests
 
 ```bash
