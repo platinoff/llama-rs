@@ -1,0 +1,32 @@
+---
+description: Rust-first product code and the one-command band gate (cargo xtask gate)
+globs: "{src/**,tests/**,benches/**,examples/**,xtask/**}"
+alwaysApply: false
+---
+
+# Rust-first + гейт однією командою
+
+- Runtime/API/tests/benches/scripts — **Rust**: `src/`, `tests/*.rs`,
+  `benches/*.rs`, автоматизація — `cargo xtask` / `cargo run --bin …`.
+  Без Python product files, без Java, без продуктових `.sh`/`.ps1`.
+  Дозволені формати джерел: `.rs .md .mdc .json .js .wasm`
+  (виняток чесний і єдиний — vendored ggml C++, див.
+  [`vendored-ggml-patches.mdc`](vendored-ggml-patches.mdc)).
+- Edition 2021. `snake_case` функції, `PascalCase` типи. Помилки —
+  `Result`/`Option` + `?`; нові `unwrap()`/`expect()` у lib-шляхах
+  не додавати.
+- Бінáрники: `llama_rs`, `llama_serve`, `llama_edge`, `llama_speed`
+  (`src/bin/`, останній — `required-features = ["metrics"]`).
+
+## Гейт банди — одна команда
+
+```bash
+cargo xtask gate
+```
+
+= fmt `--all -- --check` → clippy `--all-targets -D warnings` →
+`cargo test --workspace` → cargo-deny licenses+bans (обидва графи з
+`deny.toml`) → локальний Rust ratio ≥ 96%. Fail-fast, кожен крок із
+часом, ненульовий exit на першому FAIL. Відсутній cargo-deny — гучний
+`SKIP`, не FAIL (встановлення — рішення власника); наявний — вердикт
+твердий. Звіт про банду — цифрами гейту, не «все зелене».

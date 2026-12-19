@@ -1,0 +1,33 @@
+---
+description: Vendored ggml C++ honesty, exact pins, build.rs patches + libclang, CI workflow untouched
+globs: "{patches/**,build.rs,Cargo.toml,.github/workflows/**}"
+alwaysApply: false
+---
+
+# Vendored ggml і registry-патчі
+
+- **Чесно про C++:** інференс-ядро — vendored llama.cpp/ggml (C++)
+  через `llama-cpp-2` + `llama-cpp-sys-2`. Rust-first тут означає
+  Rust API/сервери/тулінг навколо нього, а не «чистий Rust».
+  У README/доках не заявляти інакше.
+- **Exact pins парою:** `llama-cpp-2 = "=0.1.156"` +
+  `llama-cpp-sys-2 = "=0.1.161"` (ECO-8.2). `Cargo.lock` тут у
+  gitignore, тому широкий `cargo update` уже мовчки дрейфував sys
+  повз wrapper. Bump одного без другого заборонений; bump пари =
+  перекласти всі registry-патчі на свіжу копію (канон —
+  [`patches/`](../../patches/), коментар біля пінів у `Cargo.toml`).
+- Патчі мають переживати registry re-extraction: `build.rs.patch`
+  (aarch/discovery, cpp-httplib static link, llama-common-base,
+  import libs), MTP `log.cpp`/`speculative.cpp`, vendored
+  `ggml-rpc` джерела. CI падає голосно на stale-патчі — не глушити.
+- **libclang:** bindgen потребує `LIBCLANG_PATH`; Windows-дефолти
+  (`.llvm/`, `.cmake/`, `_WIN32_WINNT=0x0A00`, `-static-libstdc++`)
+  живуть у `.cargo/config.toml` без `force = true` — ambient
+  середовище виграє. `.llvm/` і `.cmake/` — локальні, не комітяться.
+  Справжній тест `build.rs.patch` — Windows-збірка з libclang;
+  Linux-зелене її не замінює.
+- **CI workflow не чіпати:** локальна зміна `.github/workflows/ci.yml`
+  у гілці `linux-port` не доїхала на remote (GitHub App без дозволу
+  `workflows`). Не редагувати, не включати в snapshot-push, не
+  заявляти, що CI на `linux-port` її виконує. Доставка — власник/SubQ
+  під Windows окремим кроком.

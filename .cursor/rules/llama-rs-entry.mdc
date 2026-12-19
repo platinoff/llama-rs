@@ -1,0 +1,30 @@
+---
+description: llama-rs is a GSV plugin — hub canon first, HANDOFF entry, one band
+alwaysApply: true
+---
+
+# llama-rs — точка входу
+
+Цей репозиторій — **portable plugin** середовища GSV, не окремий хаб.
+Глобальний канон першим: `AGENTS.md` хаба GSV (сусіднє дерево `GSV/`
+поруч із цим репо; на машині власника — `S:/rust/GSV/AGENTS.md`).
+Не копіювати сюди VDT kit, не ставити User-scope Cursor MCP:
+тільки folder [`.cursor/mcp.json`](../mcp.json), `type: http`,
+`url: http://127.0.0.1:9999/mcp` (не `streamable-http` — cursor-agent
+відкидає весь файл на цьому аліасі).
+
+Локальний канон: [`AGENTS.md`](../../AGENTS.md) ·
+[`docs/HANDOFF_NEW_SESSION.md`](../../docs/HANDOFF_NEW_SESSION.md) ·
+[`docs/ROADMAP.md`](../../docs/ROADMAP.md). Перед роботою прочитати
+handoff; після банди — оновити його **в тому ж коміті**.
+
+## Одна банда
+
+- Одна банда = до 10 пов'язаних задач **цього** проєкту, drain,
+  у кінці **один** коміт. Кілька банд в один коміт не звалювати.
+- Порядок: захист і розблокування → коректність → покращення.
+- Push — тільки в кінці банди, не посеред drain.
+- Owner gate не чіпати без власника: обов'язковий API key на LAN,
+  sccache/nextest/lld, `[profile.dev] debug = 1`, RS27-5 рішення канону
+  2027. Відкрите рішення фіксувати в handoff окремо від задач агентів.
+- Пошук по коду — `rg`, не grep.

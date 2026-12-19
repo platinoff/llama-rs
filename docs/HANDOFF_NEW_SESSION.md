@@ -1,5 +1,9 @@
 # Llama-RS — HANDOFF (new session)
 
+## Cursor rules банда 2026-12-19 (Muse Linux, гілка linux-port)
+- Власні `.cursor/rules/*.mdc` (6, мінімум саме llama-rs, не копія GSV-кіта): `llama-rs-entry` (єдиний `alwaysApply: true` — plugin хаба, folder MCP `type: http`, handoff у тому ж коміті, одна банда/один коміт, owner gates), `msys2-windows-gnu` (globs toolchain/.cargo/Cargo.toml; MSYS2 UCRT64, pin плаває, профіль через `cygpath -u "$USERPROFILE"` — без хардкоду користувача, npm нема, Linux override), `rust-first-gate` (globs src/tests/benches/examples/xtask; гейт однією командою `cargo xtask gate`), `vendored-ggml-patches` (globs patches/build.rs/Cargo.toml/workflows; vendored ggml C++ чесно, exact pins парою, `build.rs.patch`+libclang, CI workflow не чіпати — локальна зміна не доїхала на remote без дозволу `workflows`), `llama-serve-security` (globs serve/edge/SECURITY; API key і CORS opt-in, обов'язковий ключ = owner decision), `git-band` (description-only; явний стейджинг, HEREDOC, без amend після push). `AGENTS.md` отримав вказівник на `.cursor/rules/`.
+- Гейт Linux (override з розділу нижче): `cargo xtask gate` PASS — fmt 0.20s, clippy `-D warnings` 0.56s, тести 78/0, deny licenses+bans ok/ok, ratio 99.60% (rs 6401 + js/json 26), total 2.45s warm (перший прогін 46.96s). Windows/MSYS2 не перевірялось — приймання SubQ: `git fetch && git checkout linux-port`, `unset RUSTUP_TOOLCHAIN`, `cargo xtask gate`, далі merge за критеріями нижче. `.github/workflows/ci.yml` у цій банді не чіпався і в snapshot-push не входить.
+- Стан гілок на старті банди: remote `linux-port` 567d3cd, `master` 8fc0969, SubQ не мерджив.
 
 ## LAN-банда 2026-12-18 (Muse Linux, ця гілка)
 - `llama_serve`: opt-in `--api-key`/`LLAMA_API_KEY` (Bearer на все, крім `/health`/preflight, constant-time, 401); CORS `*` прибрано — тільки `--cors-origin <origin>`; LAN-bind без ключа = `SECURITY WARNING` у лог. Дефолт `0.0.0.0:8080` (band 233) без змін.
