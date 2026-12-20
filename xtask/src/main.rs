@@ -285,7 +285,14 @@ fn loc_ratio(root: &std::path::Path) -> bool {
             let path = entry.path();
             if path.is_dir() {
                 let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
-                if matches!(name, "target" | ".git" | ".llvm" | ".cmake") {
+                // `vendor` (local llama-cpp-sys-2 source copy) and
+                // `llama.cpp-master` (upstream checkout) are gitignored /
+                // untracked working copies, not product sources; skipping
+                // them keeps the local gate independent of box state.
+                if matches!(
+                    name,
+                    "target" | ".git" | ".llvm" | ".cmake" | "vendor" | "llama.cpp-master"
+                ) {
                     continue;
                 }
                 walk(&path, rs, other);
@@ -916,5 +923,27 @@ mod tests {
     fn loc_ratio_counts_the_rust_share() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         assert!(loc_ratio(&root), "the repo should keep >= 96% Rust");
+    }
+
+    #[test]
+    fn loc_ratio_skips_untracked_vendor_checkouts() {
+        // Build a fixture under target/ (never temp): 100 Rust lines plus
+        // 1000 JSON lines inside vendor/ and llama.cpp-master/. The ratio
+        // passes only if both working-copy dirs are skipped.
+        let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../target")
+            .join(format!("xtask-loc-fixture-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let rs_file = base.join("src").join("lib.rs");
+        std::fs::create_dir_all(rs_file.parent().unwrap()).unwrap();
+        std::fs::write(&rs_file, "// rust\n".repeat(100)).unwrap();
+        for dir in ["vendor", "llama.cpp-master"] {
+            let nested = base.join(dir).join("deep");
+            std::fs::create_dir_all(&nested).unwrap();
+            std::fs::write(nested.join("big.json"), "{}\n".repeat(1000)).unwrap();
+        }
+        let passed = loc_ratio(&base);
+        let _ = std::fs::remove_dir_all(&base);
+        assert!(passed, "vendor/ and llama.cpp-master/ must be skipped");
     }
 }

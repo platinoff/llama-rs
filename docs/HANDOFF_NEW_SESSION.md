@@ -1,5 +1,10 @@
 # Llama-RS — HANDOFF (new session)
 
+## Локальний `loc_ratio` skip-list 2026-12-20 (SubQ Windows, MSYS2): vendor/ + llama.cpp-master/
+- Фолоу-ап приймання: `xtask` `loc_ratio` тепер скіпає untracked/gitignored робочі копії `vendor` і `llama.cpp-master` (було лише `target/.git/.llvm/.cmake`), тож `cargo xtask gate` не залежить від стану боксу; трековані джерела рахуються як раніше. Додано юніт-тест `loc_ratio_skips_untracked_vendor_checkouts` (фікстура під `target/`: 100 Rust-рядків + 1000 JSON-рядків у `vendor/` і `llama.cpp-master/` → PASS лише зі skip-list; після тесту фікстура прибрана).
+- Верифікація Windows (обидва каталоги на місці, нічого не переносилось): **`cargo xtask gate` PASS 46.58s** — fmt · clippy · test (xtask unit 5/5, новий тест ok) · deny ok/ok · ratio **99.50%** (rs 6430 + js/json 32).
+- Пре-існуючий червоний CI (не від merge, окремо): llama-rs #79/#77 — windows job `Check (xtask)` падає на лінкуванні `llama-cpp-sys-2 0.1.161` (`ggml_abort`/`ggml_nbytes`/`ggml_backend_*` undefined у об'єктах `llama.cpp/src/**` при `cargo test` бінів). Локально не відтворено (гейт зелений); кандидат окремої банди — перевірити, чи CI-кеш `target` і патчі `build.rs.patch` дають змішаний стан.
+
 ## Приймання `linux-port` 2026-12-20 (SubQ Windows, MSYS2): MERGED
 - `linux-port` (snapshot `8111803`: Muse 2026-12-18..20 — LAN API key/CORS opt-in, Cursor rules, deny.toml, SECURITY/README/SVG, vendored patch оновлення, OpenCode V2) → `master` merge `f3a682a` (`--no-ff`). `linux-port` видалено локально й на remote.
 - Windows-гейт `cargo xtask gate`: **PASS** — холодна збірка clippy 476.58s + test-компіляція 480.89s; теплий прогін 37.50s: fmt 3.24s · clippy 6.57s · test 5.97s (**78 passed / 0 failed**: 43 lib + 11 edge + 4 serve + 4 main + 9 serve-bin + 6 integration + 1 doctest) · deny 21.66s обидва графи (windows-gnu + linux-gnu: `bans ok, licenses ok`; license-not-encountered/duplicate — warn за каноном) · ratio **99.50%** (rs 6401 + js/json 32).
