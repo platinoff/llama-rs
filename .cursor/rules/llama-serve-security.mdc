@@ -1,0 +1,23 @@
+---
+description: llama_serve LAN security — API key and CORS are opt-in, never weaken silently
+globs: "{src/bin/llama_serve.rs,src/bin/llama_edge.rs,SECURITY.md}"
+alwaysApply: false
+---
+
+# llama_serve / llama_edge — безпека LAN
+
+Канон: [`SECURITY.md`](../../SECURITY.md). Дефолт `llama_serve` —
+`0.0.0.0:8080`, LAN-first, **auth opt-in**:
+
+- `--api-key` / `LLAMA_API_KEY`: коли задано — `Authorization: Bearer`
+  на все, крім `/health` і CORS preflight; порівняння constant-time;
+  без ключа — 401. Ключ ніколи не логувати, не класти в URL.
+- CORS вимкнено, доки не передано `--cors-origin <origin>`; `*`
+  повертає стару permissive-поведінку і має лишатись із
+  `SECURITY WARNING` у лозі, як і LAN-bind без ключа.
+- Не послаблювати мовчки: жодного повернення CORS `*` чи зняття
+  auth-гейта «для зручності». Обов'язковий ключ на LAN — **owner
+  decision**, не drive-by зміна агента.
+- `llama_edge`: edge-токен (`GSV_EDGE_TOKEN` / `--edge-token-env`)
+  ніколи не логується (`Endpoint` його маскує) — маскування не знімати.
+- Секрети не стейджити: `.env*`, `*.pem`, `*.key`, `*.token`.

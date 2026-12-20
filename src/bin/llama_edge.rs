@@ -30,7 +30,7 @@
 
 use clap::Parser;
 use std::io::{Read, Write as _};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -533,17 +533,15 @@ fn join_once(
 
 /// Returns false when the coordinator forgot us (404) so the caller re-joins.
 fn heartbeat_once(ep: &Endpoint, peer: &str, mem_mb: usize) -> bool {
-    static mut LAST: u64 = 0;
+    // Atomic, not `static mut`: no unsafe, and safe if a future caller
+    // heartbeats from more than one thread.
+    static LAST: AtomicU64 = AtomicU64::new(0);
     let now = now_secs();
     // Heartbeat every ~15s regardless of poll cadence.
-    let due = unsafe {
-        if now.saturating_sub(LAST) < 15 {
-            false
-        } else {
-            LAST = now;
-            true
-        }
-    };
+    let due = now.saturating_sub(LAST.load(Ordering::Relaxed)) >= 15;
+    if due {
+        LAST.store(now, Ordering::Relaxed);
+    }
     if !due {
         return true;
     }

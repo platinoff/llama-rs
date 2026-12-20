@@ -7,7 +7,10 @@
 //! `provider=bunke-rock`) has a live upstream,
 //! and Cursor / OpenCode can point at the hub instead of the bare port.
 //!
-//! Routes (no auth — do not expose beyond the trusted LAN without a proxy):
+//! Routes (no auth by default — set `--api-key`/`LLAMA_API_KEY` to require
+//! `Authorization: Bearer <key>` on everything except `/health`; CORS is
+//! off unless `--cors-origin` is passed; do not expose beyond the trusted
+//! LAN without a proxy):
 //! - `GET /v1/models` (alias `GET /models`, `GET /health`) — model list
 //! - `POST /v1/chat/completions` (alias `POST /chat/completions`) — chat
 //!   (`{"model","messages":[{"role","content"}],"max_tokens","temperature","stream"}`;
@@ -84,6 +87,19 @@ struct Args {
     /// address; pass --host for a concrete single-interface bind).
     #[arg(long, default_value = "0.0.0.0")]
     host: String,
+
+    /// Optional API key: when set (or `LLAMA_API_KEY` is), every route
+    /// except `/health` and CORS preflight requires
+    /// `Authorization: Bearer <key>`. Unset keeps the trusted-LAN default.
+    #[arg(long)]
+    api_key: Option<String>,
+
+    /// CORS origin to allow (e.g. `http://127.0.0.1:9999`, or `*` to
+    /// restore the old permissive behaviour). Unset = no CORS headers:
+    /// server-side peers (GSV omni) never needed them, and `*` let any
+    /// web page in the operator's browser drive this server.
+    #[arg(long)]
+    cors_origin: Option<String>,
 
     /// Bind port (BunkeRock canon is 8080).
     #[arg(long, default_value_t = 8080)]
@@ -340,9 +356,54 @@ fn err_body(message: &str) -> String {
     .to_string()
 }
 
+/// True when `host` only accepts local connections.
+fn is_loopback_host(host: &str) -> bool {
+    let h = host.trim().trim_start_matches('[').trim_end_matches(']');
+    h.eq_ignore_ascii_case("localhost")
+        || h.parse::<std::net::IpAddr>()
+            .map(|ip| ip.is_loopback())
+            .unwrap_or(false)
+}
+
+/// Constant-time-ish equality for the API key (length leaks, content does not).
+fn key_eq(a: &str, b: &str) -> bool {
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    if a.len() != b.len() {
+        return false;
+    }
+    a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+}
+
+/// `Authorization: Bearer <key>` check against the raw request head.
+/// No configured key = open (trusted-LAN default, warned at startup).
+fn authorized(head: &str, api_key: Option<&str>) -> bool {
+    let Some(key) = api_key.filter(|k| !k.is_empty()) else {
+        return true;
+    };
+    head.lines().skip(1).any(|l| {
+        l.split_once(':').is_some_and(|(k, v)| {
+            k.trim().eq_ignore_ascii_case("authorization")
+                && v.trim()
+                    .strip_prefix("Bearer ")
+                    .is_some_and(|t| key_eq(t.trim(), key))
+        })
+    })
+}
+
+/// CORS response header line, only when the operator opted in.
+fn cors_header(cors_origin: Option<&str>) -> String {
+    match cors_origin.filter(|o| !o.is_empty()) {
+        Some(origin) => format!("Access-Control-Allow-Origin: {origin}\r\n"),
+        None => String::new(),
+    }
+}
+
+static CORS_ORIGIN: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+
 fn respond(stream: &mut std::net::TcpStream, status: u16, reason: &str, ctype: &str, body: &str) {
+    let cors = cors_header(CORS_ORIGIN.get().and_then(|o| o.as_deref()));
     let head = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\n\r\n",
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nConnection: close\r\n{cors}\r\n",
         body.len()
     );
     let _ = stream.write_all(head.as_bytes());
@@ -418,6 +479,7 @@ impl InferenceWorker {
 }
 
 struct Server {
+    api_key: Option<String>,
     jobs: std::sync::mpsc::Sender<InferenceJob>,
     model_name: String,
     default_max_tokens: u32,
@@ -488,6 +550,20 @@ impl Server {
         }
         body.truncate(content_len);
 
+        // API-key gate (opt-in): /health and CORS preflight stay open so
+        // keep-live probes and browsers can still check liveness.
+        if method != "OPTIONS" && path != "/health" && !authorized(&head, self.api_key.as_deref()) {
+            respond(
+                stream,
+                401,
+                "Unauthorized",
+                "application/json",
+                &err_body("missing or bad API key (Authorization: Bearer <key>)"),
+            );
+            slog(&format!("{method} {path} -> 401 (api key)"));
+            return;
+        }
+
         match (method, path) {
             ("GET", "/v1/models" | "/models" | "/health" | "/api/health") => {
                 respond(
@@ -503,7 +579,10 @@ impl Server {
                 self.handle_chat(stream, &body);
             }
             ("OPTIONS", _) => {
-                let head = "HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type, Authorization\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+                let cors = cors_header(CORS_ORIGIN.get().and_then(|o| o.as_deref()));
+                let head = format!(
+                    "HTTP/1.1 204 No Content\r\n{cors}Access-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type, Authorization\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                );
                 let _ = stream.write_all(head.as_bytes());
             }
             _ => {
@@ -653,7 +732,14 @@ fn find_header_end(raw: &[u8]) -> Option<usize> {
 }
 
 fn main() {
-    let args = Args::parse();
+    let mut args = Args::parse();
+    // --api-key wins; LLAMA_API_KEY is the env fallback (clap `env`
+    // feature is off in this tree, so read it by hand).
+    if args.api_key.is_none() {
+        args.api_key = std::env::var("LLAMA_API_KEY")
+            .ok()
+            .filter(|k| !k.trim().is_empty());
+    }
     init_log(args.log_file.as_deref());
     slog(&format!(
         "llama_serve starting (model={:?}, {}:{})",
@@ -767,7 +853,20 @@ fn main() {
         }
         .run()
     });
+    let _ = CORS_ORIGIN.set(args.cors_origin.clone());
+    if !is_loopback_host(&args.host) && args.api_key.as_deref().unwrap_or("").is_empty() {
+        slog(&format!(
+            "SECURITY WARNING: listening on {}:{} (non-loopback) with NO API key —              anyone who can reach this port can run inference. Set --api-key /              LLAMA_API_KEY, or --host 127.0.0.1, and never expose raw to the internet.",
+            args.host, args.port
+        ));
+    }
+    if args.cors_origin.as_deref() == Some("*") {
+        slog(
+            "SECURITY WARNING: --cors-origin * lets any web page in a browser on              this network drive llama_serve; prefer a concrete origin.",
+        );
+    }
     let server = std::sync::Arc::new(Server {
+        api_key: args.api_key.clone(),
         jobs: tx,
         model_name: args.model_name,
         default_max_tokens: args.max_tokens,
@@ -881,6 +980,24 @@ mod tests {
         assert_eq!(turns[1].0, "user");
         assert_eq!(turns[1].1, "2+2?");
         assert!(messages_to_chat(&serde_json::json!("nope")).is_empty());
+    }
+
+    #[test]
+    fn api_key_gate_and_cors_opt_in() {
+        assert!(authorized(
+            "POST /v1/chat/completions HTTP/1.1\r\n\r\n",
+            None
+        ));
+        let head = "POST /x HTTP/1.1\r\nAuthorization: Bearer s3cret\r\n\r\n";
+        assert!(authorized(head, Some("s3cret")));
+        assert!(!authorized(head, Some("wrong")));
+        assert!(!authorized("POST /x HTTP/1.1\r\n\r\n", Some("s3cret")));
+        assert_eq!(cors_header(None), "");
+        assert_eq!(
+            cors_header(Some("http://127.0.0.1:9999")),
+            "Access-Control-Allow-Origin: http://127.0.0.1:9999\r\n"
+        );
+        assert!(is_loopback_host("127.0.0.1") && !is_loopback_host("0.0.0.0"));
     }
 
     #[test]

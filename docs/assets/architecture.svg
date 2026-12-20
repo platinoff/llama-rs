@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" width="1280" height="520" role="img" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title>llama.rs architecture</title>
+  <desc>CLI, server and edge binaries over a safe Rust API and the llama.cpp backend.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e1a"/><stop offset="100%" stop-color="#141a2e"/>
+    </linearGradient>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f74c00"/><stop offset="100%" stop-color="#dea584"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f74c00" stop-opacity="0.28"/><stop offset="100%" stop-color="#f74c00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="520" fill="url(#sky)"/>
+  <g>
+    <circle cx="786" cy="9" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="594" cy="224" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="617" cy="119" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="127" cy="33" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="1050" cy="49" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="491" cy="214" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="177" cy="222" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="653" cy="130" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="624" cy="242" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="948" cy="326" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1046" cy="143" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="510" cy="197" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="1122" cy="368" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="222" cy="488" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="229" cy="388" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="1248" cy="115" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="1045" cy="258" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="877" cy="432" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="693" cy="402" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="914" cy="290" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="164" cy="491" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="1202" cy="290" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="95" cy="165" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="440" cy="357" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="1156" cy="460" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="342" cy="507" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="377" cy="385" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="556" cy="89" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="973" cy="121" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="635" cy="428" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="405" cy="212" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="581" cy="187" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="246" cy="457" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="88" cy="63" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="903" cy="318" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="531" cy="30" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="755" cy="228" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="265" cy="376" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="678" cy="214" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="871" cy="348" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="841" cy="288" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="440" cy="228" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="915" cy="353" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="183" cy="153" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="645" cy="123" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="104" cy="133" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="2.1s" repeatCount="indefinite"/></circle>
+  </g>
+  <text x="64" y="66" font-size="34" font-weight="700" fill="#e8ecf4">Architecture</text>
+  <text x="64" y="96" font-size="16" fill="#8f9ab5">Rust owns API, orchestration and control flow; llama.cpp owns the math.</text>
+  <g><rect x="64" y="150" width="250" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="189.0" y="184" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">llama_rs</text>
+    <text x="189.0" y="210" text-anchor="middle" font-size="13.5" fill="#aab4cc">CLI &#183; staged GGUF load</text></g>
+  <g><rect x="64" y="268" width="250" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="189.0" y="302" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">llama_serve</text>
+    <text x="189.0" y="328" text-anchor="middle" font-size="13.5" fill="#aab4cc">OpenAI-compatible /v1 &#183; :8080</text></g>
+  <g><rect x="64" y="386" width="250" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="189.0" y="420" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">llama_edge</text>
+    <text x="189.0" y="446" text-anchor="middle" font-size="13.5" fill="#aab4cc">poolAI worker &#183; signed capability</text></g>
+  <g><rect x="470" y="268" width="300" height="84" rx="14" fill="#10162a" stroke="#f74c00" stroke-width="1.6"/>
+    <text x="620.0" y="302" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">safe Rust API</text>
+    <text x="620.0" y="328" text-anchor="middle" font-size="13.5" fill="#aab4cc">Backend &#183; Model &#183; Context &#183; generate</text></g>
+  <g><rect x="920" y="268" width="296" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="1068.0" y="302" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">llama.cpp backend</text>
+    <text x="1068.0" y="328" text-anchor="middle" font-size="13.5" fill="#aab4cc">via llama-cpp-2 &#183; GGUF weights</text></g>
+  <g><rect x="920" y="116" width="296" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="1068.0" y="150" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">GSV hub</text>
+    <text x="1068.0" y="176" text-anchor="middle" font-size="13.5" fill="#aab4cc">OmniRouter upstream &#183; heartbeat</text></g>
+  <g><rect x="920" y="386" width="296" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="1068.0" y="420" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">ggml RPC workers</text>
+    <text x="1068.0" y="446" text-anchor="middle" font-size="13.5" fill="#aab4cc">optional &#183; LAN only</text></g>
+  <g stroke="#dea584" stroke-width="2" fill="none"><path d="M314 192 L470 292" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M470 292 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g><g stroke="#dea584" stroke-width="2" fill="none"><path d="M314 310 L470 310" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M470 310 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g><g stroke="#dea584" stroke-width="2" fill="none"><path d="M314 428 L470 330" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M470 330 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g>
+  <g stroke="#dea584" stroke-width="2" fill="none"><path d="M770 310 L920 310" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M920 310 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g><text x="845" y="300" text-anchor="middle" font-size="12.5" fill="#dea584">FFI</text>
+  <g stroke="#dea584" stroke-width="2" fill="none"><path d="M620 268 L980 200" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M980 200 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g><text x="800" y="258" text-anchor="middle" font-size="12.5" fill="#dea584">live / ingest</text>
+  <g stroke="#dea584" stroke-width="2" fill="none"><path d="M770 340 L920 420" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M920 420 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g><text x="845" y="330" text-anchor="middle" font-size="12.5" fill="#dea584">rpc feature</text>
+</svg>

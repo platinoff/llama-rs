@@ -1,6 +1,6 @@
 --- a/src/model/params.rs
 +++ b/src/model/params.rs
-@@ -401,7 +401,12 @@
+@@ -401,6 +401,11 @@
                  self.buft_overrides.as_mut_ptr(),
                  margins.as_mut_ptr(),
                  n_ctx_min,

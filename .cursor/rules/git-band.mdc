@@ -1,0 +1,41 @@
+---
+description: Git for a band — explicit staging, Conventional Commits, one commit, no amend after push
+alwaysApply: false
+---
+
+# Git однієї банди (llama-rs)
+
+Застосовувати при коміті/пуші банди. Shell — MSYS2 bash
+(див. [`msys2-windows-gnu.mdc`](msys2-windows-gnu.mdc)).
+
+1. `git status --short` у цьому репо.
+2. Стейджити **тільки файли банди, поіменно** — ніколи `git add -A`.
+3. Conventional Commits: `<type>(<scope>): <subject>`; тіло —
+   **Summary:** що змінилось + які `cargo`-команди реально бігли
+   (цифри гейту).
+4. Повідомлення — HEREDOC (PowerShell here-strings ламають формат):
+
+```bash
+git commit -m "$(cat <<'EOF'
+type(scope): subject
+
+Summary:
+- what changed
+- cargo xtask gate: <numbers>
+EOF
+)"
+```
+
+5. **Один коміт на банду**, push тільки в кінці. Handoff оновлений
+   у тому ж коміті.
+
+## Ніколи не стейджити
+
+`.env*` · `*.pem` / `*.key` / `*.token` · `models/*` · `target/*` ·
+`.llvm/` · `.cmake/` · `*.dll` · `data/*` крім `.gitkeep`
+
+## Не робити
+
+- `git commit --amend` після push, якщо власник не просив
+- `--no-verify` / пропуск хуків без власника
+- force-push у `master`; токени в чат/лог не ехоїти

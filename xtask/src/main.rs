@@ -1,10 +1,14 @@
 //! xtask — pure Rust task runner for llama-rs (replaces shell/YAML where logical).
-//! Usage: `cargo xtask <task>` where task = check | fmt | clippy | test | loc | sizing |
-//! build-matrix | serve-install | edge-install | help
+//! Usage: `cargo xtask <task>` where task = gate | check | fmt | clippy | test | loc |
+//! sizing | build-matrix | serve-install | edge-install | help
+//! `gate` is the one band gate: fmt `--check` -> clippy `-D warnings` ->
+//! test -> cargo-deny licenses+bans on both graphs -> local Rust ratio
+//! >= 96%; each step timed, fail-fast, nonzero exit on the first failure.
 //! No Python/Java, no extra deps, delegates to `cargo`/`gsv-loc-audit` via `std::process`.
 
 use std::env;
 use std::process::{Command, ExitStatus};
+use std::time::Instant;
 
 /// One build target: cargo triple, OS, arch, artifact extension, notes.
 struct Target {
@@ -308,12 +312,89 @@ fn loc_ratio(root: &std::path::Path) -> bool {
     share >= 96.0
 }
 
+/// The band gate (canon order), fail-fast with per-step timings so the
+/// summary shows where the minutes go on weak hardware. The ratio step is
+/// the local count (no sibling GSV build); `cargo xtask loc` remains the
+/// stretch audit when the hub checkout is present.
+fn gate(repo_root: &std::path::Path) -> bool {
+    type Step<'a> = (&'static str, Box<dyn Fn() -> bool + 'a>);
+    let steps: [Step<'_>; 5] = [
+        (
+            "fmt",
+            Box::new(|| run("cargo", &["fmt", "--all", "--", "--check"]).success()),
+        ),
+        (
+            "clippy",
+            Box::new(|| {
+                run(
+                    "cargo",
+                    &["clippy", "--all-targets", "--", "-D", "warnings"],
+                )
+                .success()
+            }),
+        ),
+        (
+            "test",
+            Box::new(|| run("cargo", &["test", "--workspace"]).success()),
+        ),
+        ("deny", Box::new(deny)),
+        ("ratio", Box::new(move || loc_ratio(repo_root))),
+    ];
+    let total = Instant::now();
+    for (name, step) in &steps {
+        let started = Instant::now();
+        let ok = step();
+        println!(
+            "gate: {name:<6} {} {:.2}s",
+            if ok { "PASS" } else { "FAIL" },
+            started.elapsed().as_secs_f64()
+        );
+        if !ok {
+            println!(
+                "gate: FAIL at {name} (total {:.2}s)",
+                total.elapsed().as_secs_f64()
+            );
+            return false;
+        }
+    }
+    println!("gate: PASS (total {:.2}s)", total.elapsed().as_secs_f64());
+    true
+}
+
+/// cargo-deny licenses+bans per shipping graph (deny.toml `[graph]`).
+/// A missing cargo-deny is a loud SKIP, not a failure: the tool is an
+/// owner-box install decision, and the gate must stay runnable without it.
+/// When present, its verdict is hard.
+fn deny() -> bool {
+    let present = Command::new("cargo")
+        .args(["deny", "--version"])
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false);
+    if !present {
+        println!("gate: deny SKIP (cargo-deny not installed; owner decision)");
+        return true;
+    }
+    ["x86_64-pc-windows-gnu", "x86_64-unknown-linux-gnu"]
+        .iter()
+        .all(|target| {
+            run(
+                "cargo",
+                &["deny", "--target", target, "check", "licenses", "bans"],
+            )
+            .success()
+        })
+}
+
 fn help() {
     println!(
         r#"xtask — llama-rs pure Rust task runner
 Usage: cargo xtask <task>
 
 Tasks:
+  gate    band gate: fmt --check -> clippy -D warnings -> test --workspace
+          -> cargo-deny licenses+bans (both graphs) -> local ratio >= 96%,
+          per-step timings, fail-fast
   check   fmt --check + clippy --all-targets + test (full scan)
   fmt     cargo fmt
   clippy  cargo clippy --all-targets
@@ -345,6 +426,10 @@ fn main() {
     // For `loc`, we need GSV manifest path; try sibling GSV.
     let gsv_manifest = r"S:/rust/GSV/Cargo.toml";
     let (ok, code) = match task.as_str() {
+        "gate" => {
+            let ok = gate(&repo_root);
+            (ok, if ok { 0 } else { 1 })
+        }
         "check" => {
             let a = run("cargo", &["fmt", "--", "--check"]);
             if !a.success() {

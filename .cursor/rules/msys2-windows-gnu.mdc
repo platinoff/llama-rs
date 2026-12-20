@@ -1,0 +1,33 @@
+---
+description: MSYS2 UCRT64 bash + stable-x86_64-pc-windows-gnu pin, no npm, no hardcoded user
+globs: "{rust-toolchain.toml,.cargo/**,Cargo.toml}"
+alwaysApply: false
+---
+
+# MSYS2 & Windows-gnu (llama-rs)
+
+**Термінал для всіх `cargo` / `git`:** MSYS2 bash
+(`C:\msys64\usr\bin\bash.exe`, UCRT64). Не PowerShell, не cmd, не WSL.
+
+```bash
+# Rustup shim живе у Windows-профілі, а $HOME у MSYS2 — не він,
+# ${USER} у MSYS2 порожній. Ім'я користувача в правила/скрипти
+# НЕ хардкодити — профіль резолвиться з середовища:
+export PATH="$(cygpath -u "$USERPROFILE")/.cargo/bin:/ucrt64/bin:/usr/bin:$PATH"
+unset RUSTUP_TOOLCHAIN
+export MSYSTEM=UCRT64
+```
+
+- Toolchain pin — [`rust-toolchain.toml`](../../rust-toolchain.toml):
+  `stable-x86_64-pc-windows-gnu`, **плаває з latest stable** (версію
+  rustc не хардкодити й не очікувати фіксовану). `RUSTUP_TOOLCHAIN`
+  у каталозі крейта не експортувати — override б'є pin.
+- `npm` / `node`: не встановлені й не використовуються. Все — Rust
+  (`cargo`, `cargo xtask`) + MSYS2 bash як оболонка виклику.
+- Два `cargo` на одному `target/` не запускати (file lock);
+  `target/` цього репо — тільки його, чужі `CARGO_TARGET_DIR` не ставити.
+- Linux-збірка (не канон, лише перевірка): ambient середовище виграє
+  над Windows-дефолтами `.cargo/config.toml` (без `force = true`, за
+  дизайном) — `LIBCLANG_PATH`/`CMAKE` на системні,
+  `RUSTUP_TOOLCHAIN=stable-x86_64-unknown-linux-gnu`, порожні
+  `BINDGEN_EXTRA_CLANG_ARGS`/`CMAKE_*_FLAGS*`. Точна команда — у handoff.
