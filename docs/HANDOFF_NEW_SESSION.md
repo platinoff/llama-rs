@@ -1,5 +1,10 @@
 # Llama-RS — HANDOFF (new session)
 
+## Розбір CI-лінк-фейлу 2026-12-21 (SubQ Windows): stale target cache
+- Діагноз за логами #80 (`156328346850`): крок «Apply llama.cpp registry patches» **успішний** (`applied build.rs.patch`, `applied log.cpp.patch`, `applied fit_extra_null.patch`), але в усьому лозі **немає жодного `Compiling llama-cpp…`** — нативні крейти відновлено з кешу `target`. У лінк-команді видно два різні `OUT_DIR`-хеші для llama-cpp-sys-2 (`84748f…` для архіву, `0d3a52…` для `-L` шляхів) — ознака артефактів із різних конфігурацій, змішаних кешем. Усі undefined-символи — `ggml_*`/`gguf_*` з об'єктів llama.cpp усередині rlib, тобто ggml-архіви не потрапили в бандл на етапі архівування.
+- **Фікс (ci.yml):** після кроку патчів додано `cargo clean -p llama-cpp-sys-2 -p llama-cpp-2` з коментарем-причиною: ключ кеша хешує лише `Cargo.lock`, тож зміни патчів/конфігу можуть відновити застарілі нативні архіви.
+- Локальна верифікація (обидва каталоги на місці): `cargo clean -p llama-cpp-sys-2 -p llama-cpp-2` (removed 1039 files, 2.2 GiB) → `cargo xtask gate` **PASS 724.83s** (clippy-перебілд llama.cpp 338.77s, тести, deny ok/ok, ratio 99.50%). Тобто чистий перебілд із патчених джерел лінкується коректно.
+
 ## Локальний `loc_ratio` skip-list 2026-12-20 (SubQ Windows, MSYS2): vendor/ + llama.cpp-master/
 - Фолоу-ап приймання: `xtask` `loc_ratio` тепер скіпає untracked/gitignored робочі копії `vendor` і `llama.cpp-master` (було лише `target/.git/.llvm/.cmake`), тож `cargo xtask gate` не залежить від стану боксу; трековані джерела рахуються як раніше. Додано юніт-тест `loc_ratio_skips_untracked_vendor_checkouts` (фікстура під `target/`: 100 Rust-рядків + 1000 JSON-рядків у `vendor/` і `llama.cpp-master/` → PASS лише зі skip-list; після тесту фікстура прибрана).
 - Верифікація Windows (обидва каталоги на місці, нічого не переносилось): **`cargo xtask gate` PASS 46.58s** — fmt · clippy · test (xtask unit 5/5, новий тест ok) · deny ok/ok · ratio **99.50%** (rs 6430 + js/json 32).

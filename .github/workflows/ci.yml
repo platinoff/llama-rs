@@ -111,6 +111,13 @@ jobs:
             echo "skip (already applied): fit_extra_null.patch"
           fi
 
+      - name: Drop cached native llama artifacts
+        # The cache key only hashes Cargo.lock, so patched registry sources,
+        # .cargo/config.toml or patches/ changes can restore stale llama.cpp
+        # archives and fail the link with undefined ggml_* symbols (runs
+        # #76..#80). Rebuild the native crates from the patched sources.
+        run: cargo clean -p llama-cpp-sys-2 -p llama-cpp-2
+
       - name: Check (xtask)
         run: cargo xtask check
         env:
