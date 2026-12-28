@@ -81,6 +81,26 @@ dependency advisories.
   different (and on Windows-GNU, broken) build. Vendored ggml-rpc C++
   sources under `patches/` are only copied in for `GGML_RPC=ON` builds.
 
+## T8 cargo-deny pin (2026-12-28)
+
+- Tool pinned to cargo-deny **0.22.3** in `deny.toml`;
+  `advisories.unmaintained = "all"` and `advisories.unsound = "all"` are
+  now explicit, because 0.22.0 narrowed the `unmaintained` default
+  `all` → `workspace` and added `unsound` defaulting to `workspace` (an
+  empty `[advisories]` would silently stop reporting transitive
+  findings). Measured with cargo-deny 0.22.3 on both graphs
+  (`x86_64-pc-windows-gnu`, `x86_64-unknown-linux-gnu`) before and after
+  the pin: `advisories ok` both times — 0 unmaintained, 0 unsound,
+  0 vulnerability, 0 yanked; `licenses ok, bans ok` both times (only the
+  pre-existing duplicate / license-not-encountered warnings: 7 on
+  windows-gnu, 5 on linux-gnu). No `ignore` entries added, policy not
+  weakened. The gate deny step still keys on licenses/bans only; it now
+  prints the installed cargo-deny version against the 0.22.3 pin
+  (warn-only on mismatch), and the xtask contract test
+  `deny_toml_pins_advisory_scope_all` pins the scope in `deny.toml`.
+  `Cargo.lock` remains gitignored (owner decision, see Audit above), so
+  transitive versions can float between machines.
+
 ## Recommendations
 
 1. Owner decision: fail-closed edge signing key (refuse the dev default
